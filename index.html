@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AboveFL360 | RTR(A) Part 1 Online Test</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#222;background:#fff}
+  button{font-family:inherit}
+  .hidden{display:none!important}
+
+  /* top bars */
+  .top{background:#1d2b3a;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 18px}
+  .logo{font-weight:900;font-size:20px;letter-spacing:.5px}
+  .logo span{color:#f05a28}
+  .top .right{font-size:13px;text-align:right;line-height:1.4}
+  .sub{background:#e9edf1;border-bottom:1px solid #cfd6dd;display:flex;justify-content:space-between;align-items:center;padding:8px 18px;font-size:14px}
+  .sub b{font-size:15px}
+  .timer{font-weight:bold;font-size:15px;background:#fff;border:1px solid #b9c2cc;padding:4px 10px}
+  .timer.low{color:#c00;border-color:#c00}
+
+  /* start + result pages */
+  .page{max-width:820px;margin:24px auto;padding:0 16px}
+  .box{border:1px solid #cfd6dd;margin-bottom:18px}
+  .box h2{margin:0;padding:10px 14px;background:#e9edf1;border-bottom:1px solid #cfd6dd;font-size:15px}
+  .box .in{padding:14px}
+  .box ol{margin:0;padding-left:20px;line-height:1.7}
+  .row{display:flex;gap:14px;flex-wrap:wrap}
+  .row label{flex:1;min-width:220px;font-size:13px;font-weight:bold}
+  .row input{display:block;width:100%;margin-top:5px;padding:8px;border:1px solid #9aa5b1;font-size:15px;font-weight:normal}
+  .chk{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:14px}
+  .err{color:#c00;font-size:14px;min-height:18px;margin:8px 0}
+  .btn{border:1px solid #1d2b3a;background:#fff;color:#1d2b3a;padding:8px 16px;font-size:14px;cursor:pointer}
+  .btn:hover{background:#f1f3f5}
+  .btn.primary{background:#1f6fb2;border-color:#1f6fb2;color:#fff}
+  .btn.primary:hover{background:#195c94}
+  .btn.green{background:#2e8b3d;border-color:#2e8b3d;color:#fff}
+  .btn.purple{background:#6a3fa0;border-color:#6a3fa0;color:#fff}
+  .btn:disabled{opacity:.5;cursor:default}
+
+  /* exam layout */
+  .exam{display:flex;height:calc(100vh - 92px)}
+  .qarea{flex:1;display:flex;flex-direction:column;min-width:0}
+  .qhead{padding:10px 18px;border-bottom:1px solid #cfd6dd;display:flex;justify-content:space-between;font-size:14px}
+  .qhead b{font-size:16px}
+  .qbody{flex:1;overflow:auto;padding:18px}
+  .qtext{font-size:16px;line-height:1.55;margin:0 0 16px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;cursor:pointer;line-height:1.45}
+  .opt:hover{background:#f4f6f8}
+  .opt input{margin-top:3px}
+  .qfoot{border-top:1px solid #cfd6dd;padding:10px 18px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;background:#f7f8fa}
+  .qfoot .l,.qfoot .r{display:flex;gap:8px;flex-wrap:wrap}
+  .panel{width:310px;border-left:1px solid #cfd6dd;display:flex;flex-direction:column;background:#fafbfc}
+  .cand{padding:12px;border-bottom:1px solid #cfd6dd;font-size:13px;line-height:1.5}
+  .legend{padding:10px 12px;border-bottom:1px solid #cfd6dd;display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;font-size:12px}
+  .legend div{display:flex;align-items:center;gap:6px}
+  .pal-title{padding:8px 12px;background:#1f6fb2;color:#fff;font-size:13px;font-weight:bold}
+  .palette{flex:1;overflow:auto;padding:10px 12px;display:grid;grid-template-columns:repeat(5,1fr);gap:7px;align-content:start}
+  .pb{height:34px;border:1px solid #9aa5b1;background:#fff;color:#222;font-size:13px;cursor:pointer;position:relative}
+  .pb.nv{background:#fff}
+  .pb.na{background:#d9534f;border-color:#c9302c;color:#fff}
+  .pb.an{background:#2e8b3d;border-color:#246f31;color:#fff}
+  .pb.mr{background:#6a3fa0;border-color:#57328a;color:#fff;border-radius:50%}
+  .pb.am{background:#6a3fa0;border-color:#57328a;color:#fff;border-radius:50%}
+  .pb.am::after{content:"";position:absolute;right:1px;bottom:1px;width:9px;height:9px;border-radius:50%;background:#3ccf4e;border:1px solid #fff}
+  .pb.cur{outline:3px solid #f0a500;outline-offset:1px}
+  .lg{width:20px;height:18px;display:inline-block;border:1px solid #9aa5b1;flex:none}
+  .panel .submit{padding:12px;border-top:1px solid #cfd6dd}
+  .panel .submit .btn{width:100%}
+
+  /* results */
+  table.sum{border-collapse:collapse;width:100%;font-size:14px}
+  table.sum td,table.sum th{border:1px solid #cfd6dd;padding:8px 10px;text-align:left}
+  table.sum th{background:#f1f3f5;width:45%}
+  .rq{border:1px solid #cfd6dd;margin-bottom:10px;padding:12px 14px}
+  .rq .n{font-size:12px;color:#555;margin-bottom:4px}
+  .rq .t{font-weight:bold;margin-bottom:8px;line-height:1.45}
+  .rq .o{padding:3px 0 3px 8px;line-height:1.45}
+  .rq .o.c{color:#1e7a2e;font-weight:bold}
+  .rq .o.w{color:#c00;font-weight:bold}
+  .rq .v{font-size:13px;margin-top:6px;font-weight:bold}
+  .v.ok{color:#1e7a2e}.v.bad{color:#c00}.v.na{color:#666}
+  .sec{font-weight:bold;margin:18px 0 8px;padding-bottom:4px;border-bottom:2px solid #1d2b3a}
+
+  @media (max-width:820px){
+    .exam{flex-direction:column;height:auto}
+    .qbody{overflow:visible}
+    .panel{width:100%;border-left:0;border-top:1px solid #cfd6dd}
+    .palette{grid-template-columns:repeat(8,1fr)}
+    .sub{flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="logo">ABOVE<span>FL360</span></div>
+  <div class="right" id="topRight">Online Test</div>
+</div>
+<div class="sub">
+  <div><b id="subTitle"></b></div>
+  <div id="subRight"></div>
+</div>
+
+<!-- 1. Instructions + details -->
+<div class="page" id="startView">
+  <div class="box">
+    <h2>General Instructions</h2>
+    <div class="in">
+      <ol>
+        <li>Total number of questions: <b id="iQ"></b>. Each question has one correct answer.</li>
+        <li>Total time: <b id="iT"></b> minutes. The clock is shown at the top right. The test is submitted automatically when the time is over.</li>
+        <li>Click an option to answer. Your answer is saved immediately.</li>
+        <li>Use <b>Save &amp; Next</b> to move on, <b>Mark for Review &amp; Next</b> to come back to a question later, and <b>Clear Response</b> to remove your answer.</li>
+        <li>You can go to any question directly by clicking its number in the Question Palette.</li>
+        <li>There is no negative marking.</li>
+        <li>After submitting, you will see your result with the correct answers, and an answer sheet (PDF) will be downloaded.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="box">
+    <h2>Candidate Details</h2>
+    <div class="in">
+      <form id="startForm" novalidate>
+        <div class="row">
+          <label>Full Name<input id="name" autocomplete="name"></label>
+          <label>Email ID<input id="email" type="email" autocomplete="email"></label>
+          <label>Mobile Number<input id="phone" type="tel" autocomplete="tel"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="agree"> I have read and understood the instructions.</label>
+        <div class="err" id="formErr"></div>
+        <button class="btn primary" type="submit">Start Test</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Exam -->
+<div class="exam hidden" id="testView">
+  <div class="qarea">
+    <div class="qhead"><b id="qNo"></b><span id="qSec"></span></div>
+    <div class="qbody">
+      <p class="qtext" id="qText"></p>
+      <div id="qOpts"></div>
+    </div>
+    <div class="qfoot">
+      <div class="l">
+        <button class="btn purple" id="markBtn">Mark for Review &amp; Next</button>
+        <button class="btn" id="clearBtn">Clear Response</button>
+      </div>
+      <div class="r">
+        <button class="btn" id="prevBtn">&lt;&lt; Previous</button>
+        <button class="btn green" id="nextBtn">Save &amp; Next</button>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="cand" id="candBox"></div>
+    <div class="legend">
+      <div><span class="lg" style="background:#2e8b3d;border-color:#246f31"></span><span id="cAn">0</span>&nbsp;Answered</div>
+      <div><span class="lg" style="background:#d9534f;border-color:#c9302c"></span><span id="cNa">0</span>&nbsp;Not Answered</div>
+      <div><span class="lg"></span><span id="cNv">0</span>&nbsp;Not Visited</div>
+      <div><span class="lg" style="background:#6a3fa0;border-color:#57328a;border-radius:50%"></span><span id="cMr">0</span>&nbsp;Marked for Review</div>
+    </div>
+    <div class="pal-title">Question Palette</div>
+    <div class="palette" id="palette"></div>
+    <div class="submit"><button class="btn primary" id="submitBtn">Submit Test</button></div>
+  </div>
+</div>
+
+<!-- 3. Result -->
+<div class="page hidden" id="resultView">
+  <div class="box">
+    <h2>Result</h2>
+    <div class="in">
+      <table class="sum" id="sumTable"></table>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" id="pdfBtn">Download Answer Sheet (PDF)</button>
+        <button class="btn" id="newBtn">Take Test Again</button>
+      </div>
+    </div>
+  </div>
+  <div class="box">
+    <h2>Answer Review</h2>
+    <div class="in" id="review"></div>
+  </div>
+</div>
+
+<script>
+// ---- Edit these two lines with your Supabase details (Project Settings -> API Keys) ----
+window.SUPABASE_URL = "https://qbvuefvtgvwzcwisvsla.supabase.co";
+window.SUPABASE_ANON_KEY = "sb_publishable_s-BF0Wb2MjkF5rO-p4t2UQ_m7sV7h5X";
+
+// ---- Test settings ----
+window.TEST_TITLE = "RTR(A) Part 1 - Mock Test 1 (Chapters 1-10)";
+window.TEST_MINUTES = 60;
+window.STORAGE_KEY = "afl360_rtr1_mock1_v1";
+</script>
+<script>
+// a = index of the correct option (0 = A, 1 = B, 2 = C, 3 = D)
+window.QUESTIONS = [
+  {"s": "International Civil Aviation Bodies", "q": "The headquarters of the International Telecommunication Union (ITU) is at:", "o": ["Paris", "New York", "Montreal", "Geneva"], "a": 3},
+  {"s": "Annex 10 Definitions", "q": "A method in which telecommunication between two stations can take place in both directions simultaneously is:", "o": ["Broadcast", "Simplex", "Half-duplex", "Duplex"], "a": 3},
+  {"s": "Radio Equipment in Aircraft", "q": "Aircraft HF communication systems operate in the frequency range:", "o": ["118.000 to 136.990 MHz", "2.000 to 29.999 MHz", "108.000 to 117.975 MHz", "300 to 3000 MHz"], "a": 1},
+  {"s": "Doc 4444 / Doc 9432 / AIP Definitions", "q": "Decision Height (DH) is referenced to:", "o": ["Mean sea level", "Aerodrome elevation", "Threshold elevation", "1013.2 hPa"], "a": 2},
+  {"s": "Civil Aviation Set-up in India", "q": "A separate Department of Civil Aviation was set up in India in:", "o": ["April 1927", "April 1931", "1934", "1947"], "a": 0},
+  {"s": "Licensing of Radio Apparatus", "q": "The minimum age for the grant of an RTR(A) certificate and licence is:", "o": ["16 years", "17 years", "18 years", "21 years"], "a": 0},
+  {"s": "Annex 10 Definitions", "q": "A transmission from one station to another in circumstances where two-way communication cannot be established, but it is believed that the called station is able to receive the transmission, is:", "o": ["Simplex", "Readback", "Broadcast", "Blind transmission"], "a": 3},
+  {"s": "Annex 10 Definitions", "q": "A radio bearing for which the reference direction is magnetic North is a:", "o": ["True radio bearing", "Relative bearing", "Magnetic radio bearing", "Grid bearing"], "a": 2},
+  {"s": "Doc 4444 / Doc 9432 / AIP Definitions", "q": "The code word ALERFA is used to designate:", "o": ["Alert phase", "Distress phase", "Emergency descent", "Uncertainty phase"], "a": 0},
+  {"s": "RTR Examination Guidelines", "q": "The RTR(A) written examination conducted by DGCA consists of:", "o": ["25 MCQs", "40 MCQs", "50 MCQs", "100 MCQs"], "a": 2},
+  {"s": "Q Codes & Message Priorities", "q": "The Q code 'QTE' means:", "o": ["Magnetic heading to the station", "True bearing of the aircraft from the station", "Magnetic bearing of the aircraft from the station", "True heading to the station"], "a": 1},
+  {"s": "International Civil Aviation Bodies", "q": "ICAO Annex 12 deals with:", "o": ["Safety Management", "Aircraft Accident Investigation", "Aerodromes", "Search and Rescue"], "a": 3},
+  {"s": "Doc 4444 / Doc 9432 / AIP Definitions", "q": "A controlled airspace extending upwards from the surface of the earth to a specified upper limit is a:", "o": ["Terminal control area", "Advisory airspace", "Control area", "Control zone"], "a": 3},
+  {"s": "Radio Equipment in Aircraft", "q": "The aircraft VHF communication radio is tunable in the frequency range of:", "o": ["108.000 to 117.975 MHz", "118.000 to 136.990 MHz", "225 to 400 MHz", "2 to 29.999 MHz"], "a": 1},
+  {"s": "ITU Convention & Radio Regulations", "q": "The ITU Radio Regulations are revised and updated by the:", "o": ["ICAO Assembly", "World Radiocommunication Conference (WRC)", "ITU Council", "UN General Assembly"], "a": 1},
+  {"s": "Q Codes & Message Priorities", "q": "Messages concerning NOTAMs and SNOWTAMs on AFTN carry the priority indicator:", "o": ["DD", "FF", "GG", "KK"], "a": 2},
+  {"s": "Civil Aviation Set-up in India", "q": "Which of the following organisations is NOT under the administrative control of the Ministry of Civil Aviation?", "o": ["India Meteorological Department (IMD)", "Commission of Railway Safety (CRS)", "Bureau of Civil Aviation Security (BCAS)", "Aircraft Accident Investigation Bureau (AAIB)"], "a": 0},
+  {"s": "Q Codes & Message Priorities", "q": "The Q code 'QDM' means:", "o": ["True bearing of the aircraft from the station", "Altimeter setting to read aerodrome elevation", "Magnetic bearing of the aircraft from the station", "Magnetic heading to be steered (zero wind) to reach the station"], "a": 3},
+  {"s": "International Civil Aviation Bodies", "q": "Location Indicators are published by ICAO in:", "o": ["Doc 4444", "Doc 8400", "Doc 7910", "Doc 9432"], "a": 2},
+  {"s": "Abbreviations", "q": "The abbreviation ADIZ stands for:", "o": ["Aerodrome Defence Identification Zone", "Air Defence Identification Zone", "Air Danger Information Zone", "Airspace Designated Identification Zone"], "a": 1},
+  {"s": "ITU Convention & Radio Regulations", "q": "The first International Telegraph Convention was signed at Paris in the year:", "o": ["1865", "1906", "1932", "1947"], "a": 0},
+  {"s": "Q Codes & Message Priorities", "q": "The AFTN priority indicator for URGENCY messages is:", "o": ["DD", "FF", "GG", "SS"], "a": 0},
+  {"s": "RTR Examination Guidelines", "q": "A pass in the RTR(A) written examination remains valid for:", "o": ["One year", "Two years", "Three years", "Five years"], "a": 2},
+  {"s": "Doc 4444 / Doc 9432 / AIP Definitions", "q": "In India, the Aeronautical Information Publication (AIP) is published by:", "o": ["IMD", "DGCA", "Airports Authority of India", "Ministry of Civil Aviation"], "a": 2},
+  {"s": "Q Codes & Message Priorities", "q": "The AFTN priority indicator for aeronautical administrative messages is:", "o": ["FF", "KK", "DD", "GG"], "a": 1},
+  {"s": "Radio Equipment in Aircraft", "q": "In an aircraft HF communication system, the component that matches the antenna to the transmitter is the:", "o": ["HF antenna coupler", "Radio control panel", "SELCAL decoder", "HF transceiver"], "a": 0},
+  {"s": "Annex 10 Definitions", "q": "An AFTN station whose primary function is the relay or retransmission of AFTN traffic from (or to) a number of other AFTN stations connected to it is:", "o": ["Tributary station", "AFTN origin station", "AFTN destination station", "AFTN communication centre"], "a": 3},
+  {"s": "International Civil Aviation Bodies", "q": "ICAO Annex 10 deals with:", "o": ["Aeronautical Telecommunications", "Air Traffic Services", "Aeronautical Information Services", "Rules of the Air"], "a": 0},
+  {"s": "RTR Examination Guidelines", "q": "Minimum marks required to pass the RTR(A) written examination are:", "o": ["50%", "60%", "65%", "70%"], "a": 3},
+  {"s": "Abbreviations", "q": "The abbreviation UIR stands for:", "o": ["Upper Instrument Route", "Upper Information Route", "Upper Flight Information Region", "Unified Information Region"], "a": 2},
+  {"s": "Annex 10 Definitions", "q": "A land station in the aeronautical mobile service is called:", "o": ["Aircraft station", "Aeronautical station", "Aeronautical fixed station", "Mobile surface station"], "a": 1},
+  {"s": "International Civil Aviation Bodies", "q": "IATA was founded in April 1945 at:", "o": ["Geneva", "Chicago", "Montreal", "Havana"], "a": 3},
+  {"s": "Q Codes & Message Priorities", "q": "In the aeronautical mobile service, which of the following has the HIGHER priority?", "o": ["Flight safety messages", "Meteorological messages", "Communications relating to direction finding", "Flight regularity messages"], "a": 2},
+  {"s": "Abbreviations", "q": "The abbreviation WPC stands for:", "o": ["Wireless Policy Committee", "Wide-area Planning and Control", "Wireless Protection Cell", "Wireless Planning and Co-ordination"], "a": 3},
+  {"s": "Doc 4444 / Doc 9432 / AIP Definitions", "q": "Ceiling is the height above the ground or water of the base of the lowest layer of cloud below ______ covering more than half the sky.", "o": ["1 500 m (5 000 ft)", "3 000 m (10 000 ft)", "6 000 m (20 000 ft)", "9 000 m (30 000 ft)"], "a": 2},
+  {"s": "ITU Convention & Radio Regulations", "q": "World Radiocommunication Conferences that update the Radio Regulations are held every:", "o": ["Three to four years", "Ten years", "Year", "Two years"], "a": 0},
+  {"s": "Civil Aviation Set-up in India", "q": "The first commercial civil aviation flight in India (also considered the world's first airmail service) took place on 18 February 1911 between:", "o": ["Karachi and Bombay", "Allahabad and Naini", "Delhi and Agra", "Calcutta and Dacca"], "a": 1},
+  {"s": "Civil Aviation Set-up in India", "q": "The Bharatiya Vayuyan Adhiniyam, 2024 came into force on:", "o": ["15 August 2024", "1 January 2025", "26 January 2025", "1 April 2025"], "a": 1},
+  {"s": "Abbreviations", "q": "The abbreviation AIRAC stands for:", "o": ["Aeronautical Information Regulation and Control", "Aeronautical Information Routing and Communication", "Air Information Region Area Control", "Aerodrome Information Radio and Communication"], "a": 0},
+  {"s": "Q Codes & Message Priorities", "q": "The Q code meaning 'I am experiencing interference from other stations' is:", "o": ["QFF", "QRF", "QDL", "QRM"], "a": 3},
+  {"s": "Licensing of Radio Apparatus", "q": "The licence for installation and operation of airborne radio communication equipment on an aircraft (Aeronautical Mobile Station Licence) is issued by:", "o": ["DGCA", "Airports Authority of India", "WPC Wing of the Department of Telecommunications", "ICAO"], "a": 2},
+  {"s": "Q Codes & Message Priorities", "q": "SIGMET information is transmitted on AFTN under which priority indicator?", "o": ["SS", "FF", "GG", "KK"], "a": 1},
+  {"s": "RTR Examination Guidelines", "q": "Minimum marks required to pass the RTR(A) practical examination are:", "o": ["50%", "60%", "70%", "75%"], "a": 0},
+  {"s": "Annex 10 Definitions", "q": "Two-way communication between aircraft and stations or locations on the surface of the earth is called:", "o": ["Air-to-ground communication", "Air-ground communication", "Ground-to-air communication", "Broadcast"], "a": 1},
+  {"s": "Doc 4444 / Doc 9432 / AIP Definitions", "q": "That part of an aerodrome to be used for take-off, landing and taxiing of aircraft, excluding aprons, is the:", "o": ["Landing area", "Apron", "Movement area", "Manoeuvring area"], "a": 3},
+  {"s": "Doc 4444 / Doc 9432 / AIP Definitions", "q": "A discrete SSR code is a four-digit code with:", "o": ["The last digit not being 0", "The first two digits not being 00", "The last two digits not being 00", "All four digits different"], "a": 2},
+  {"s": "Q Codes & Message Priorities", "q": "With QFE set on the altimeter sub-scale, an aircraft on the runway will read:", "o": ["Zero", "Pressure altitude", "Flight level", "Aerodrome elevation"], "a": 0},
+  {"s": "International Civil Aviation Bodies", "q": "The ICAO Council consists of:", "o": ["193 member States", "36 elected member States", "24 elected member States", "All contracting States"], "a": 1},
+  {"s": "Doc 4444 / Doc 9432 / AIP Definitions", "q": "The altitude at or below which the vertical position of an aircraft is controlled by reference to altitudes is called:", "o": ["Cruising level", "Transition level", "Transition layer", "Transition altitude"], "a": 3},
+  {"s": "Q Codes & Message Priorities", "q": "Test signals for adjustment of a transmitter or receiver in the aeronautical mobile service shall not continue for more than:", "o": ["5 seconds", "10 seconds", "20 seconds", "30 seconds"], "a": 1}
+];
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  const Q = window.QUESTIONS;
+  const LIMIT = (window.TEST_MINUTES || 60) * 60 * 1000;
+  const L = ["A", "B", "C", "D", "E"];
+  const KEY = window.STORAGE_KEY || "afl360_state";
+  const $ = (id) => document.getElementById(id);
+  let state = null, tick = null;
+
+  $("subTitle").textContent = window.TEST_TITLE || "Test";
+  $("iQ").textContent = Q.length;
+  $("iT").textContent = window.TEST_MINUTES || 60;
+  document.title = "AboveFL360 | " + (window.TEST_TITLE || "Test");
+
+  // ---------- local storage (survives refresh) ----------
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+  const clear = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
+
+  // ---------- Supabase ----------
+  let sb = null;
+  try {
+    if (window.supabase && window.SUPABASE_URL && !/YOUR-/.test(window.SUPABASE_URL + window.SUPABASE_ANON_KEY))
+      sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+  } catch (e) { console.warn("Supabase not configured", e); }
+  let chain = Promise.resolve();
+  const rpc = (fn, args) => {
+    if (!sb) return;
+    chain = chain.then(() => sb.rpc(fn, args)).then((r) => { if (r && r.error) console.warn(fn, r.error.message); })
+      .catch((e) => console.warn(fn, e));
+  };
+  const answerMap = () => { const m = {}; Object.keys(state.answers).forEach((i) => { m[+i + 1] = L[state.answers[i]]; }); return m; };
+  let saveTimer = null;
+  const pushAnswers = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => rpc("save_answers", { p_id: state.id, p_answers: answerMap(), p_answered: Object.keys(state.answers).length }), 300);
+  };
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() :
+    "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); }));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---------- 1. Start ----------
+  $("startForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("name").value.trim(), email = $("email").value.trim();
+    const phone = $("phone").value.replace(/[\s-]/g, "");
+    let err = "";
+    if (name.length < 2) err = "Please enter your full name.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) err = "Please enter a valid email ID.";
+    else if (!/^(\+?91)?[6-9]\d{9}$/.test(phone) && !/^\+?\d{10,15}$/.test(phone)) err = "Please enter a valid mobile number.";
+    else if (!$("agree").checked) err = "Please confirm that you have read the instructions.";
+    $("formErr").textContent = err;
+    if (err) return;
+    state = { id: uuid(), name, email, phone, startedAt: Date.now(), answers: {}, marked: {}, visited: { 0: 1 }, cur: 0, submitted: false };
+    save();
+    rpc("start_attempt", { p_id: state.id, p_name: name, p_email: email, p_phone: phone, p_total: Q.length });
+    rpc("set_test_name", { p_id: state.id, p_test: window.TEST_TITLE || "" });
+    startTest();
+  });
+
+  // ---------- 2. Exam ----------
+  function startTest() {
+    $("startView").classList.add("hidden");
+    $("testView").classList.remove("hidden");
+    $("topRight").innerHTML = `Candidate: <b>${esc(state.name)}</b>`;
+    $("candBox").innerHTML = `<b>${esc(state.name)}</b><br>${esc(state.email)}<br>${esc(state.phone)}`;
+    buildPalette();
+    show(state.cur || 0);
+    tickTimer();
+    tick = setInterval(tickTimer, 1000);
+  }
+
+  function buildPalette() {
+    $("palette").innerHTML = Q.map((_, i) => `<button class="pb" data-i="${i}">${i + 1}</button>`).join("");
+    $("palette").onclick = (e) => { const b = e.target.closest(".pb"); if (b) go(+b.dataset.i); };
+  }
+
+  function statusOf(i) {
+    const a = state.answers[i] !== undefined, m = !!state.marked[i];
+    if (m && a) return "am";
+    if (m) return "mr";
+    if (a) return "an";
+    if (state.visited[i]) return "na";
+    return "nv";
+  }
+
+  function refreshPalette() {
+    const c = { an: 0, na: 0, nv: 0, mr: 0 };
+    $("palette").querySelectorAll(".pb").forEach((b, i) => {
+      const s = statusOf(i);
+      b.className = "pb " + s + (i === state.cur ? " cur" : "");
+      if (s === "am") { c.an++; c.mr++; } else c[s]++;
+    });
+    $("cAn").textContent = c.an; $("cNa").textContent = c.na; $("cNv").textContent = c.nv; $("cMr").textContent = c.mr;
+  }
+
+  function show(i) {
+    state.cur = i; state.visited[i] = 1; save();
+    const it = Q[i];
+    $("qNo").textContent = `Question ${i + 1} of ${Q.length}`;
+    $("qSec").textContent = it.s || "";
+    $("qText").textContent = it.q;
+    $("qOpts").innerHTML = it.o.map((op, j) =>
+      `<label class="opt"><input type="radio" name="opt" value="${j}"${state.answers[i] === j ? " checked" : ""}><span><b>${L[j]}.</b> ${esc(op)}</span></label>`).join("");
+    $("prevBtn").disabled = i === 0;
+    $("nextBtn").textContent = i === Q.length - 1 ? "Save" : "Save & Next";
+    refreshPalette();
+    document.querySelector(".qbody").scrollTop = 0;
+  }
+
+  function go(i) { if (i >= 0 && i < Q.length) show(i); }
+
+  $("qOpts").addEventListener("change", (e) => {
+    if (e.target.name !== "opt" || state.submitted) return;
+    state.answers[state.cur] = +e.target.value;
+    save(); refreshPalette(); pushAnswers();
+  });
+  $("clearBtn").onclick = () => {
+    delete state.answers[state.cur];
+    save(); show(state.cur); pushAnswers();
+  };
+  $("nextBtn").onclick = () => { state.cur < Q.length - 1 ? go(state.cur + 1) : refreshPalette(); };
+  $("prevBtn").onclick = () => go(state.cur - 1);
+  $("markBtn").onclick = () => {
+    state.marked[state.cur] = !state.marked[state.cur];
+    save();
+    state.cur < Q.length - 1 ? go(state.cur + 1) : refreshPalette();
+  };
+
+  function remaining() { return Math.max(0, LIMIT - (Date.now() - state.startedAt)); }
+  function tickTimer() {
+    const ms = remaining(), s = Math.ceil(ms / 1000);
+    const hh = Math.floor(s / 3600), mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0"), ss = String(s % 60).padStart(2, "0");
+    $("subRight").innerHTML = `<span class="timer${s <= 300 ? " low" : ""}">Time Left: ${hh ? hh + ":" : ""}${mm}:${ss}</span>`;
+    if (ms <= 0) finish(true);
+  }
+
+  $("submitBtn").addEventListener("click", () => {
+    const n = Object.keys(state.answers).length, left = Q.length - n;
+    const m = Object.keys(state.marked).filter((k) => state.marked[k]).length;
+    let msg = `Answered: ${n}\nNot answered: ${left}\nMarked for review: ${m}\n\nAre you sure you want to submit the test?`;
+    if (confirm(msg)) finish(false);
+  });
+
+  // ---------- 3. Result ----------
+  function score() {
+    let ok = 0, bad = 0, na = 0;
+    Q.forEach((it, i) => { const a = state.answers[i]; if (a === undefined) na++; else if (a === it.a) ok++; else bad++; });
+    return { ok, bad, na };
+  }
+
+  function finish(auto) {
+    if (state.submitted && state.finishedAt) { showResult(false); return; }
+    clearInterval(tick);
+    state.submitted = true;
+    state.finishedAt = Math.min(Date.now(), state.startedAt + LIMIT);
+    state.auto = !!auto;
+    save();
+    const sc = score();
+    clearTimeout(saveTimer);
+    rpc("submit_attempt", {
+      p_id: state.id, p_answers: answerMap(), p_correct: sc.ok, p_wrong: sc.bad, p_unanswered: sc.na,
+      p_time_taken_sec: Math.round((state.finishedAt - state.startedAt) / 1000), p_auto_submitted: state.auto
+    });
+    showResult(true);
+  }
+
+  function showResult(autoDownload) {
+    $("startView").classList.add("hidden");
+    $("testView").classList.add("hidden");
+    $("resultView").classList.remove("hidden");
+    $("topRight").innerHTML = `Candidate: <b>${esc(state.name)}</b>`;
+    $("subRight").textContent = "Submitted";
+    const sc = score();
+    const taken = Math.round((state.finishedAt - state.startedAt) / 1000);
+    $("sumTable").innerHTML = [
+      ["Candidate", esc(state.name)], ["Email ID", esc(state.email)], ["Mobile", esc(state.phone)],
+      ["Score", `<b>${sc.ok} / ${Q.length}</b> (${Math.round(sc.ok * 100 / Q.length)}%)`],
+      ["Correct", sc.ok], ["Wrong", sc.bad], ["Not answered", sc.na],
+      ["Time taken", `${Math.floor(taken / 60)} min ${taken % 60} s${state.auto ? " (auto-submitted)" : ""}`]
+    ].map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("");
+
+    let html = "", sec = "";
+    Q.forEach((it, i) => {
+      if (it.s && it.s !== sec) { sec = it.s; html += `<div class="sec">${esc(sec)}</div>`; }
+      const a = state.answers[i];
+      const v = a === undefined ? ["na", "Not answered"] : a === it.a ? ["ok", "Correct"] : ["bad", "Wrong"];
+      html += `<div class="rq"><div class="n">Question ${i + 1}</div><div class="t">${esc(it.q)}</div>`;
+      it.o.forEach((op, j) => {
+        const cls = j === it.a ? " c" : j === a ? " w" : "";
+        const tag = j === it.a ? " &#10003; Correct answer" : j === a ? " (your answer)" : "";
+        html += `<div class="o${cls}">${L[j]}. ${esc(op)}${j === it.a && j === a ? " &#10003; Your answer" : tag}</div>`;
+      });
+      html += `<div class="v ${v[0]}">${v[1]}${a !== undefined && a !== it.a ? ` &mdash; you chose ${L[a]}, correct is ${L[it.a]}` : ""}</div></div>`;
+    });
+    $("review").innerHTML = html;
+    window.scrollTo(0, 0);
+    if (autoDownload) setTimeout(() => { try { makePdf(); } catch (e) { console.warn(e); } }, 400);
+  }
+
+  $("pdfBtn").addEventListener("click", makePdf);
+  $("newBtn").addEventListener("click", () => {
+    if (!confirm("Start a new attempt? Your current result will be cleared from this screen.")) return;
+    clear(); location.reload();
+  });
+
+  function makePdf() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "pt", format: "a4" });
+    const W = doc.internal.pageSize.getWidth();
+    const sc = score();
+    doc.setFont("helvetica", "bold"); doc.setFontSize(18);
+    doc.setTextColor(29, 43, 58); doc.text("ABOVE", 40, 48);
+    const w = doc.getTextWidth("ABOVE");
+    doc.setTextColor(240, 90, 40); doc.text("FL360", 40 + w, 48);
+    doc.setTextColor(30, 30, 30); doc.setFontSize(12);
+    doc.text(window.TEST_TITLE || "Test", 40, 70);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+    const taken = Math.round((state.finishedAt - state.startedAt) / 1000);
+    const lines = [
+      `Name: ${state.name}`, `Email: ${state.email}`, `Mobile: ${state.phone}`,
+      `Date: ${new Date(state.finishedAt).toLocaleString("en-IN")}`,
+      `Time taken: ${Math.floor(taken / 60)} min ${taken % 60} s${state.auto ? " (auto-submitted)" : ""}`,
+      `Score: ${sc.ok}/${Q.length}   Correct: ${sc.ok}   Wrong: ${sc.bad}   Not answered: ${sc.na}`
+    ];
+    lines.forEach((t, k) => doc.text(t, 40, 92 + k * 14));
+    const body = Q.map((it, i) => {
+      const a = state.answers[i];
+      const opts = it.o.map((op, j) => `${L[j]}. ${op}`).join("\n");
+      return [String(i + 1), `${it.q}\n\n${opts}`,
+        a === undefined ? "-" : `${L[a]}. ${it.o[a]}`,
+        `${L[it.a]}. ${it.o[it.a]}`,
+        a === undefined ? "Not answered" : a === it.a ? "Correct" : "Wrong"];
+    });
+    doc.autoTable({
+      startY: 92 + lines.length * 14 + 8,
+      head: [["#", "Question & options", "Your answer", "Correct answer", "Result"]],
+      body,
+      styles: { fontSize: 8.5, cellPadding: 5, valign: "top", overflow: "linebreak" },
+      headStyles: { fillColor: [29, 43, 58], textColor: 255 },
+      columnStyles: { 0: { cellWidth: 22 }, 1: { cellWidth: 234 }, 2: { cellWidth: 95 }, 3: { cellWidth: 95 }, 4: { cellWidth: 68 } },
+      margin: { left: 40, right: 40 },
+      didParseCell: (d) => {
+        if (d.section === "body" && d.column.index === 4) {
+          const t = d.cell.raw;
+          d.cell.styles.fontStyle = "bold";
+          d.cell.styles.textColor = t === "Correct" ? [30, 122, 46] : t === "Wrong" ? [200, 0, 0] : [102, 102, 102];
+        }
+      },
+      didDrawPage: () => {
+        doc.setFontSize(8); doc.setTextColor(140);
+        doc.text(`AboveFL360  -  Page ${doc.internal.getNumberOfPages()}`, W - 40, doc.internal.pageSize.getHeight() - 20, { align: "right" });
+      }
+    });
+    const safe = state.name.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "result";
+    doc.save(`AboveFL360_${safe}_Result.pdf`);
+  }
+
+  // ---------- resume after refresh ----------
+  const prev = load();
+  if (prev && prev.id) {
+    state = prev;
+    state.marked = state.marked || {}; state.visited = state.visited || {}; state.cur = state.cur || 0;
+    if (state.submitted) showResult(false);
+    else if (remaining() <= 0) finish(true);
+    else startTest();
+  }
+})();
+</script>
+</body>
+</html>
